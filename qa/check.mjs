@@ -148,6 +148,7 @@ try {
     await page.screenshot({path:`qa/steps-${mobile?'mobile':'desktop'}.png`})
     if(mobile) await page.screenshot({path:'qa/film-booking-mobile.png'})
     await page.waitForFunction(()=>!document.documentElement.classList.contains('lenis-scrolling'))
+    await page.evaluate(()=>window.dispatchEvent(new WheelEvent('wheel')))
     await third.evaluate(el=>{
       const row=el.closest('li').getBoundingClientRect()
       window.scrollTo(0,scrollY+row.top+row.height*.62-innerHeight*.72)

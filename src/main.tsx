@@ -112,7 +112,7 @@ function App() {
       const {animate} = context.conditions!
       const film = animate ? mountFilm(screen) : undefined
       let preview: gsap.core.Tween|undefined
-      let manualY: number|undefined
+      let manualSelection=false
       let cameraPosition = 0
       const moveCamera = (position:number) => {
         cameraPosition=position
@@ -132,11 +132,7 @@ function App() {
         const cue=innerHeight*.72
         const rects=rows.map(row=>row.getBoundingClientRect())
         const next=rects.reduce((current, rect, i)=>rect.top<=cue+(i<=index?10:-10)?i:current,0)
-        if(manualY!==undefined){
-          if(Math.abs(scrollY-manualY)<18)return
-          manualY=undefined
-          preview?.kill()
-        }
+        if(manualSelection)return
         if(next!==index){
           index=next
           setStep(next)
@@ -158,9 +154,22 @@ function App() {
         film.compose(incoming,blend*blend*(3-2*blend),incoming-1)
       }
       const schedule=()=>{if(!pending)pending=requestAnimationFrame(sync)}
+      const resumeScroll=()=>{
+        if(!manualSelection)return
+        manualSelection=false
+        preview?.kill()
+        schedule()
+      }
+      const onScrollKey=(event:KeyboardEvent)=>{
+        if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(event.code)||
+          (event.code==='Space'&&event.target instanceof Element&&!event.target.closest('button,a,input,select,textarea')))resumeScroll()
+      }
+      const onScrollbar=(event:PointerEvent)=>{
+        if(event.clientX>=document.documentElement.clientWidth)resumeScroll()
+      }
       chooseFrame.current=next=>{
         preview?.kill()
-        manualY=scrollY
+        manualSelection=true
         index=next
         setStep(next)
         seek(next,animate?0:1)
@@ -183,12 +192,20 @@ function App() {
       sync()
       window.addEventListener('scroll',schedule,{passive:true})
       window.addEventListener('resize',schedule)
+      window.addEventListener('wheel',resumeScroll,{passive:true})
+      window.addEventListener('touchmove',resumeScroll,{passive:true})
+      window.addEventListener('keydown',onScrollKey)
+      window.addEventListener('pointerdown',onScrollbar)
       return ()=>{
         preview?.kill()
         film?.dispose()
         screen.style.removeProperty('--reel-camera')
         window.removeEventListener('scroll',schedule)
         window.removeEventListener('resize',schedule)
+        window.removeEventListener('wheel',resumeScroll)
+        window.removeEventListener('touchmove',resumeScroll)
+        window.removeEventListener('keydown',onScrollKey)
+        window.removeEventListener('pointerdown',onScrollbar)
         cancelAnimationFrame(pending)
         pending=0
       }

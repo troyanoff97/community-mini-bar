@@ -174,7 +174,7 @@ body.game-open{overflow:hidden}
 .step-button[aria-pressed=true] :is(.step-number,.step-arrow){color:var(--orange)}
 .step-screen{position:sticky;top:max(20px,14svh);min-width:0}
 .film-ending{min-height:64px;padding-top:12px}
-.step-cta{visibility:hidden;opacity:var(--booking-reveal,0);transform:translateY(calc((1 - var(--booking-reveal,0))*8px))}
+.step-cta{visibility:hidden;opacity:var(--booking-reveal,0)}
 .step-screen[data-booking-ready] .step-cta{visibility:visible}
 .step-visual{position:relative;isolation:isolate;min-height:100%;overflow:hidden;background:radial-gradient(ellipse at center,#68432c,#191512 75%)}
 .step-shot-label{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:34px 19px 15px;color:var(--paper);background:linear-gradient(transparent,#000c);font-size:11px;letter-spacing:.12em}
@@ -255,4 +255,3 @@ body.game-open{overflow:hidden}
   }
 }
 
-@media(prefers-reduced-motion:reduce){.step-cta{transform:none}}
